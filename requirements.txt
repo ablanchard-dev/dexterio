@@ -20,14 +20,14 @@ email-validator>=2.2.0  # Required by Pydantic for email validation
 # Database & MongoDB
 # ============================================================================
 motor==3.3.1  # Async MongoDB driver
-pymongo==4.5.0  # MongoDB driver (dependency of motor)
+pymongo==4.6.3  # MongoDB driver (dependency of motor)
 
 # ============================================================================
 # Data Processing & Analysis
 # ============================================================================
 pandas>=2.2.0
 numpy>=1.26.0
-pyarrow==22.0.0  # Required for Parquet file I/O
+pyarrow==23.0.1  # Required for Parquet file I/O
 
 # ============================================================================
 # Date & Time
