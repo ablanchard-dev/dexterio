@@ -26,8 +26,11 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-RACINE = Path(__file__).resolve().parents[1]
-BACKEND = RACINE / "backend"
+# Ce fichier vit dans `backend/tests/` : c'est le SEUL dossier collecte
+# (`pytest.ini` -> testpaths = backend/tests, et la CI tourne avec working-directory backend).
+# Pose ailleurs, le garde-fou existe sans jamais s'executer — soit exactement le defaut
+# qu'il traque.
+BACKEND = Path(__file__).resolve().parents[1]
 
 # Les seuls porteurs légitimes de `place_order`, par FICHIER et classe — pas par le seul nom
 # de classe : un exécuteur live baptisé « PaperLocalBroker » passerait une liste de noms.
