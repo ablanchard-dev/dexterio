@@ -63,7 +63,9 @@ cd frontend && npm install && npm start
 ## Tests
 
 CI (GitHub Actions) runs the full `pytest` suite on every push to `main`
-(590+ tests, no network or API keys required), plus a
+(620 tests, no network or API keys required — the suite blocks outbound sockets on itself,
+so a test that phoned home would fail instead of passing quietly on a connected machine),
+plus a
 separate smoke check on the backtest-campaign tooling
 (`backend/scripts/backtest_campaign_smoke.py`).
 
