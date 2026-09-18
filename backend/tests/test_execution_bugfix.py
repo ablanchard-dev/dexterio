@@ -1,130 +1,125 @@
-#!/usr/bin/env python3
+"""ExecutionEngine — priorité TP2 sur TP1, et pas de double fermeture.
+
+⚠️ **Ce fichier était un SCRIPT, pas un test** (converti le 18/09/2026, contenu conservé).
+
+Il vivait dans `backend/tests/`, donc pytest l'**importait à chaque collecte** — la bannière
+s'imprimait, le moteur se construisait, les `assert` s'exécutaient. Mais il ne définissait
+aucune fonction `test_*` : il apportait **zéro test** à la suite.
+
+Ce que ça coûtait, et c'est pire que « invisible » :
+
+- une régression du moteur d'exécution n'aurait pas produit un test rouge, mais une **erreur de
+  collecte** — `Interrupted: 1 error during collection` — qui **arrête toute la suite** avant
+  d'avoir lancé le moindre test ailleurs ;
+- son `sys.exit(1)` sur échec d'ordre aurait **tué pytest** ;
+- et le compte de tests du dépôt n'aurait pas bougé d'une unité, donc personne n'aurait vu
+  qu'une vérification avait disparu.
+
+Les contrôles ci-dessous sont **exactement** ceux du script, avec ses valeurs : un LONG SPY
+entrée 100, stop 98, TP1 102, TP2 104, 50 parts. Rien n'a été affaibli.
 """
-Test Unitaire - Validation bugfix ExecutionEngine
-Vérifie que TP2 > TP1 et qu'il n'y a pas de double close
-"""
-import sys
-from pathlib import Path
+from __future__ import annotations
+
 from datetime import datetime, timezone
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+import pytest
 
 from engines.execution.paper_trading import ExecutionEngine
 from engines.risk_engine import RiskEngine
-from models.setup import Setup
-from models.market_data import Candle
-
-print("="*80)
-print("TEST UNITAIRE - ExecutionEngine Bugfix (TP1/TP2)")
-print("="*80)
-
-# Setup minimal
-risk_engine = RiskEngine(initial_capital=10000.0)
-exec_engine = ExecutionEngine(risk_engine)
-
-# Créer un setup mock
-setup = Setup(
-    symbol='SPY',
-    direction='LONG',
-    entry_price=100.0,
-    stop_loss=98.0,
-    take_profit_1=102.0,
-    take_profit_2=104.0,
-    risk_reward=2.0,
-    quality='A',
-    final_score=0.8,
-    confluences_count=3,
-    playbook_matches=[],
-    timestamp=datetime.now(timezone.utc),
-    trade_type='DAILY',
-    market_bias='bullish',
-    session='NY'
-)
-
-# Placer l'ordre avec position_calc mock
 from models.risk import PositionSizingResult
+from models.setup import Setup
 
-position_calc = PositionSizingResult(
-    risk_amount=100.0,
-    position_size=50.0,  # 50 shares
-    risk_tier=1.0,
-    distance_stop=2.0,
-    multiplier=1.0,
-    valid=True
-)
 
-risk_allocation = {
-    'risk_pct': 1.0,
-    'risk_tier': 1.0,
-    'risk_dollars': 100.0,
-    'position_calc': position_calc
-}
+@pytest.fixture
+def moteur() -> ExecutionEngine:
+    return ExecutionEngine(RiskEngine(initial_capital=10000.0))
 
-print("\n1️⃣ Placing order...")
-result = exec_engine.place_order(setup, risk_allocation, current_time=datetime.now(timezone.utc))
-print(f"   Order result: {result}")
 
-if not result['success']:
-    print(f"   ❌ Order failed: {result.get('reason', 'Unknown')}")
-    sys.exit(1)
+@pytest.fixture
+def setup_long() -> Setup:
+    return Setup(
+        symbol="SPY",
+        direction="LONG",
+        entry_price=100.0,
+        stop_loss=98.0,
+        take_profit_1=102.0,
+        take_profit_2=104.0,
+        risk_reward=2.0,
+        quality="A",
+        final_score=0.8,
+        confluences_count=3,
+        playbook_matches=[],
+        timestamp=datetime.now(timezone.utc),
+        trade_type="DAILY",
+        market_bias="bullish",
+        session="NY",
+    )
 
-print(f"   Order placed: {result['success']}")
-trade_id = result['trade_id']
 
-# Vérifier qu'il y a 1 trade ouvert
-assert len(exec_engine.open_trades) == 1, "Should have 1 open trade"
-print(f"   ✅ 1 trade open (ID: {trade_id[:8]}...)")
+@pytest.fixture
+def allocation() -> dict:
+    return {
+        "risk_pct": 1.0,
+        "risk_tier": 1.0,
+        "risk_dollars": 100.0,
+        "position_calc": PositionSizingResult(
+            risk_amount=100.0,
+            position_size=50.0,
+            risk_tier=1.0,
+            distance_stop=2.0,
+            multiplier=1.0,
+            valid=True,
+        ),
+    }
 
-# Test 1: Prix atteint TP2 (qui implique TP1 aussi pour un LONG)
-print("\n2️⃣ Simulating price hitting TP2 (104.0)...")
-market_data = {
-    'SPY': 104.5  # Prix actuel dépasse TP2
-}
 
-# Update trades (devrait fermer sur TP2)
-events = exec_engine.update_open_trades(market_data)
-print(f"   Events: {[e['event_type'] for e in events]}")
+def _ouvrir(moteur, setup_long, allocation) -> str:
+    resultat = moteur.place_order(
+        setup_long, allocation, current_time=datetime.now(timezone.utc))
+    assert resultat["success"], (
+        # Le script faisait `sys.exit(1)` ici, ce qui tuait pytest au lieu de rapporter.
+        f"l'ordre n'a pas ete place : {resultat.get('reason', 'raison inconnue')}"
+    )
+    return resultat["trade_id"]
 
-# Vérifier qu'on a fermé sur TP2 uniquement
-tp2_events = [e for e in events if e['event_type'] == 'TP2_HIT']
-tp1_events = [e for e in events if e['event_type'] == 'TP1_HIT']
 
-assert len(tp2_events) == 1, f"Expected 1 TP2_HIT event, got {len(tp2_events)}"
-assert len(tp1_events) == 0, f"Expected 0 TP1_HIT events (skipped), got {len(tp1_events)}"
-print(f"   ✅ TP2 triggered, TP1 skipped (priority logic OK)")
+def test_un_ordre_place_ouvre_exactement_un_trade(moteur, setup_long, allocation):
+    _ouvrir(moteur, setup_long, allocation)
+    assert len(moteur.open_trades) == 1
 
-# Vérifier qu'il n'y a plus de trades ouverts
-assert len(exec_engine.open_trades) == 0, f"Should have 0 open trades, got {len(exec_engine.open_trades)}"
-print(f"   ✅ Trade closed (no double close)")
 
-# Test 2: Nouveau trade, prix atteint seulement TP1
-print("\n3️⃣ Placing new order...")
-result2 = exec_engine.place_order(setup, risk_allocation, current_time=datetime.now(timezone.utc))
-trade_id2 = result2['trade_id']
-print(f"   Order placed: {result2['success']} (ID: {trade_id2[:8]}...)")
+def test_le_prix_qui_atteint_TP2_ne_declenche_PAS_TP1(moteur, setup_long, allocation):
+    """La priorité : à 104,5 le LONG a franchi TP1 (102) ET TP2 (104). Un seul doit tirer."""
+    _ouvrir(moteur, setup_long, allocation)
 
-print("\n4️⃣ Simulating price hitting TP1 only (102.0)...")
-market_data2 = {
-    'SPY': 102.2  # Prix atteint TP1 mais pas TP2
-}
+    evenements = moteur.update_open_trades({"SPY": 104.5})
+    types = [e["event_type"] for e in evenements]
 
-events2 = exec_engine.update_open_trades(market_data2)
-print(f"   Events: {[e['event_type'] for e in events2]}")
+    assert types.count("TP2_HIT") == 1, f"attendu 1 TP2_HIT, obtenu {types}"
+    assert types.count("TP1_HIT") == 0, f"TP1 devait etre saute, obtenu {types}"
 
-tp2_events2 = [e for e in events2 if e['event_type'] == 'TP2_HIT']
-tp1_events2 = [e for e in events2 if e['event_type'] == 'TP1_HIT']
 
-assert len(tp1_events2) == 1, f"Expected 1 TP1_HIT event, got {len(tp1_events2)}"
-assert len(tp2_events2) == 0, f"Expected 0 TP2_HIT events, got {len(tp2_events2)}"
-print(f"   ✅ TP1 triggered correctly")
+def test_le_trade_ferme_UNE_seule_fois_sur_TP2(moteur, setup_long, allocation):
+    """« pas de double close » — le défaut que ce fichier a été écrit pour attraper."""
+    _ouvrir(moteur, setup_long, allocation)
+    moteur.update_open_trades({"SPY": 104.5})
+    assert len(moteur.open_trades) == 0, (
+        f"il reste {len(moteur.open_trades)} trade(s) ouvert(s) apres TP2")
 
-assert len(exec_engine.open_trades) == 0, "Should have 0 open trades"
-print(f"   ✅ Trade closed (no double close)")
 
-print("\n" + "="*80)
-print("✅ BUGFIX VALIDATION PASSED")
-print("="*80)
-print("Summary:")
-print("  - TP2 priority over TP1: ✅")
-print("  - No double close: ✅")
-print("  - TP1 works when TP2 not hit: ✅")
+def test_le_prix_qui_atteint_TP1_seul_ne_declenche_PAS_TP2(moteur, setup_long, allocation):
+    """Le contrepoids : à 102,2 seul TP1 est franchi. Sans ce cas, une règle qui tirerait
+    toujours TP2 passerait le test du dessus."""
+    _ouvrir(moteur, setup_long, allocation)
+
+    evenements = moteur.update_open_trades({"SPY": 102.2})
+    types = [e["event_type"] for e in evenements]
+
+    assert types.count("TP1_HIT") == 1, f"attendu 1 TP1_HIT, obtenu {types}"
+    assert types.count("TP2_HIT") == 0, f"TP2 n'est pas atteint a 102,2, obtenu {types}"
+
+
+def test_le_trade_ferme_aussi_sur_TP1_seul(moteur, setup_long, allocation):
+    _ouvrir(moteur, setup_long, allocation)
+    moteur.update_open_trades({"SPY": 102.2})
+    assert len(moteur.open_trades) == 0
