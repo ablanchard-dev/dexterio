@@ -2,8 +2,8 @@
 Vérification X-API-KEY pour routes sensibles (backtests, trading).
 
 Quand DEXTERIO_API_KEY est défini dans l'environnement, toute requête doit
-envoyer le même secret en en-tête X-API-KEY. Comparaison résistante au timing
-sur le hachage SHA-256 des deux chaînes.
+envoyer le même secret en en-tête X-API-KEY. Comparaison résistante au timing sur une
+empreinte HMAC-SHA-256 des deux chaînes, sous une clé tirée au démarrage du processus.
 """
 
 from __future__ import annotations
@@ -11,16 +11,34 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import secrets
 from typing import Optional
 
 from fastapi import Header, HTTPException, status
 
 
+# Clé de hachage tirée au démarrage, jamais écrite nulle part et jamais la même d'un
+# processus à l'autre. Elle ne protège aucun stockage — il n'y en a pas — mais elle rend le
+# condensé comparé **non reproductible** : avec un `sha256(secret)` nu, quiconque devine la clé
+# d'API fabrique exactement le tampon que ce module compare. Signalé par CodeQL le 18/09/2026
+# (`py/weak-sensitive-data-hashing`, seule alerte HAUTE des sept dépôts publics).
+_PEPPER = secrets.token_bytes(32)
+
+
+def _empreinte(valeur: str) -> bytes:
+    """Le tampon de taille fixe sur lequel porte la comparaison."""
+    return hmac.new(_PEPPER, valeur.encode("utf-8"), hashlib.sha256).digest()
+
+
 def _constant_time_key_match(provided: str, expected: str) -> bool:
-    """Compare deux secrets sans dépendre de longueurs identiques."""
-    hp = hashlib.sha256(provided.encode("utf-8")).digest()
-    he = hashlib.sha256(expected.encode("utf-8")).digest()
-    return hmac.compare_digest(hp, he)
+    """Compare deux secrets sans dépendre de longueurs identiques.
+
+    Le détour par un condensé n'est pas du stockage de mot de passe : les deux côtés sont des
+    textes clairs, hachés à la volée pour que `compare_digest` porte sur deux tampons de MÊME
+    taille — sinon la comparaison fuite la longueur du secret attendu. Passer à un KDF serait
+    donc faux ici : on ne compare pas deux clairs avec bcrypt.
+    """
+    return hmac.compare_digest(_empreinte(provided), _empreinte(expected))
 
 
 def require_dexterio_api_key(
