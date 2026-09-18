@@ -333,7 +333,13 @@ async def get_job_log_content(job_id: str):
                 + log_content
             )
     except Exception as e:
-        log_content = f"[Error reading log: {e}]"
+        # Le message d'exception porte le CHEMIN du fichier de journal, donc l'arborescence du
+        # serveur, et le rendre au client le lui apprend gratuitement. Signale par CodeQL le
+        # 18/09/2026 (`py/stack-trace-exposure`). La cause reste entiere dans le journal du
+        # serveur, avec la trace ; le client n'obtient que « c'est illisible », ce qui est tout
+        # ce qu'il peut en faire.
+        logger.warning("Lecture du journal impossible pour le job %s : %s", job_id, e, exc_info=True)
+        log_content = "[Journal indisponible — voir les journaux du serveur]"
 
     return {"log": log_content}
 
