@@ -14,6 +14,27 @@ DexterioBOT tests strategies on US index futures and ETFs such as SPY and QQQ. I
 > families of strategies and **falsified all of them** with proper statistical tests.
 > That negative result is documented on purpose — avoiding self-deception *is* the point.
 
+<details>
+<summary><strong>Reading a rejected strategy</strong> · Diagram and example</summary>
+
+```mermaid
+flowchart TD
+A[YAML playbook] --> B[Bar simulation]
+B --> C[Out-of-sample results]
+B --> D[Permutation tests]
+C --> E[Strategy verdict]
+D --> E
+classDef core fill:#191920,stroke:#FF509E,color:#FFF7FB
+class E core
+```
+
+Take one playbook and compare the ideal and conservative fill models over the same dates. Look at expectancy per trade. Entries at the signal bar’s close can still make the result optimistic.
+
+**Suggested next check**  
+Repeat with a later entry assumption and compare the change in expectancy with the original [limitations](#known-limitations).
+
+</details>
+
 ## What it does
 
 - **Backtest engine** — bar-by-bar simulation with realistic execution: intrabar
@@ -98,3 +119,9 @@ docs/                # methodology, roadmaps, verdicts, spec
 ---
 
 *Solo project — autodidact. The interesting part is the methodology, not a P&L curve.*
+
+---
+
+<a href="https://github.com/ablanchard-dev"><img width="100%" src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/edb1c33353f4785d3991c06272c768fb8bdbb7b2/assets/motion-hd/signature.gif" alt="DXT Research · Alexandre Blanchard"></a>
+
+[Profile](https://github.com/ablanchard-dev) &nbsp; / &nbsp; [Edge Factory](https://github.com/ablanchard-dev/edge-factory#readme) &nbsp; · &nbsp; [Polyoracle](https://github.com/ablanchard-dev/polyoracle#readme) &nbsp; / &nbsp; [All repositories](https://github.com/ablanchard-dev?tab=repositories)
