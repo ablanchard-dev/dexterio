@@ -1,9 +1,9 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/dexterio-mobile.gif">
-  <img src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/dexterio.gif" alt="DexterioBOT · A set of simulated strategy curves moving through time" width="100%">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/853e09f7b20396080fbace644822a79ba9302100/assets/motion-hd/dexterio-mobile.gif">
+  <img src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/853e09f7b20396080fbace644822a79ba9302100/assets/motion-hd/dexterio.gif" alt="DexterioBOT · A set of simulated strategy curves moving through time" width="100%">
 </picture>
 
-<sub>[DXT Research](https://github.com/ablanchard-dev) &nbsp; / &nbsp; Backtesting · US markets &nbsp; · &nbsp; [3D animation](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/dexterio.gif) &nbsp; · &nbsp; [Still image](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/titanium/dexterio.jpg)</sub>
+<sub>[DXT Research](https://github.com/ablanchard-dev) &nbsp; / &nbsp; Backtesting · US markets &nbsp; · &nbsp; [3D animation](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/853e09f7b20396080fbace644822a79ba9302100/assets/motion-hd/dexterio.gif) &nbsp; · &nbsp; [Still image](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/titanium/dexterio.jpg)</sub>
 
 [Known limitations](#known-limitations) &nbsp; · &nbsp; [Stack](#stack) &nbsp; · &nbsp; [Tests](#tests)
 
