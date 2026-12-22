@@ -1,8 +1,13 @@
-# DexterioBOT
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/dexterio-mobile.gif">
+  <img src="https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/dexterio.gif" alt="DexterioBOT · A set of simulated strategy curves moving through time" width="100%">
+</picture>
 
-A **backtesting and strategy-research platform** for US index futures / ETFs
-(SPY, QQQ and others), built around one principle: **prove an edge with honest,
-disciplined testing before trusting it** — and archive it cleanly when it fails.
+<sub>[DXT Research](https://github.com/ablanchard-dev) &nbsp; / &nbsp; Backtesting · US markets &nbsp; · &nbsp; [3D animation](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/motion/dexterio.gif) &nbsp; · &nbsp; [Still image](https://raw.githubusercontent.com/ablanchard-dev/ablanchard-dev/cd426122b922af6f1e0abc06374e0a621677ce43/assets/titanium/dexterio.jpg)</sub>
+
+[Known limitations](#known-limitations) &nbsp; · &nbsp; [Stack](#stack) &nbsp; · &nbsp; [Tests](#tests)
+
+DexterioBOT tests strategies on US index futures and ETFs such as SPY and QQQ. It keeps a record of rejected ideas so you can inspect what broke and why.
 
 > ⚠️ **Status: research.** This is not a live or profitable trading system. Its value
 > is the engineering and the methodology: a disciplined pipeline that tested ~20
